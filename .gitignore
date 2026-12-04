@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+
+# arquivos reais de exemplo (podem ter dados de clientes)
+exemplos/

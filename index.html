@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EasyTag · Etiquetas do envio Full</title>
+  <meta name="description" content="Gere as etiquetas de produto do envio Full do Mercado Livre para impressora térmica (PDF ou ZPL). Tudo no seu navegador: nenhum arquivo é enviado." />
+  <link rel="icon" href="/marca/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/ui/estilo.css" />
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="./" title="Começar de novo" aria-label="EasyTag: começar de novo">
+      <img src="/marca/marca-tag.svg" alt="" width="46" height="32" />
+      <b>Easy<span class="verde">Tag</span></b>
+    </a>
+    <p class="privacidade">Seus arquivos não saem do seu computador</p>
+  </header>
+
+  <nav class="abas" role="tablist" aria-label="O que você quer imprimir">
+    <button type="button" role="tab" id="aba-envio" aria-controls="painel-envio" aria-selected="true">Etiquetas do envio Full</button>
+    <button type="button" role="tab" id="aba-fragil" aria-controls="painel-fragil" aria-selected="false" tabindex="-1">Etiqueta de frágil</button>
+    <button type="button" role="tab" id="aba-validade" aria-controls="painel-validade" aria-selected="false" tabindex="-1">Etiqueta de validade</button>
+  </nav>
+
+  <main id="painel-envio" role="tabpanel" aria-labelledby="aba-envio">
+    <section class="passo" aria-labelledby="t1">
+      <div class="passo-cab"><span class="num">1</span><h2 id="t1">Envie o PDF do inbound</h2></div>
+      <label class="soltar" id="soltar">
+        <input type="file" id="arquivo" accept="application/pdf,.pdf" />
+        <strong>Arraste o PDF aqui ou clique para escolher</strong>
+        <span class="muted">No Mercado Livre: envio Full → “Lista de produtos e instruções de preparação”.</span>
+      </label>
+      <div id="resumo" class="resumo" hidden></div>
+      <div id="avisos" role="alert"></div>
+    </section>
+
+    <section class="passo" id="passo2" aria-labelledby="t2" hidden>
+      <div class="passo-cab"><span class="num">2</span><h2 id="t2">Escolha os produtos</h2></div>
+      <div class="barra">
+        <input type="search" id="busca" placeholder="Buscar por nome, código ML ou SKU" aria-label="Buscar produto" />
+        <div class="atalhos">
+          <button type="button" class="sec" data-sel="obrigatorios">Só etiquetagem obrigatória</button>
+          <button type="button" class="sec" data-sel="todos">Todos</button>
+          <button type="button" class="sec" data-sel="nenhum">Nenhum</button>
+          <button type="button" class="sec alternar" id="alternar-validade" aria-pressed="false" title="Mostra um campo de data em cada produto; sem data, sai o modelo normal">Validade: não</button>
+          <button type="button" class="sec" id="restaurar" hidden>Voltar às quantidades do envio</button>
+        </div>
+      </div>
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="c-sel"><input type="checkbox" id="todos" aria-label="Selecionar todos os visíveis" /></th>
+              <th>Produto</th>
+              <th>Código ML</th>
+              <th>Identificação</th>
+              <th class="c-env">No envio</th>
+              <th class="c-qtd">Imprimir</th>
+            </tr>
+          </thead>
+          <tbody id="linhas"></tbody>
+        </table>
+      </div>
+      <p class="contagem" id="contagem" aria-live="polite"></p>
+    </section>
+
+    <section class="passo" id="passo3" aria-labelledby="t3" hidden>
+      <div class="passo-cab"><span class="num">3</span><h2 id="t3">Modelo e impressora</h2></div>
+      <fieldset>
+        <legend>Tamanho da etiqueta</legend>
+        <div class="opcoes" id="modelos"></div>
+      </fieldset>
+      <fieldset id="campo-validade" hidden>
+        <legend>Validade nas etiquetas</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="formato-data" value="dia" checked /><span><b>Dia/mês/ano</b><small>Ex.: 31/12/2027</small></span></label>
+          <label class="opcao"><input type="radio" name="formato-data" value="mes" /><span><b>Mês/ano</b><small>Ex.: 12/2027</small></span></label>
+        </div>
+        <p class="muted" id="dica-validade"></p>
+        <div id="avisos-validade"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Formato</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="formato" value="pdf" checked /><span><b>PDF</b><small>Qualquer térmica, pelo driver do Windows</small></span></label>
+          <label class="opcao"><input type="radio" name="formato" value="zpl" /><span><b>ZPL</b><small>Zebra e compatíveis (203 dpi)</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Bobina</legend>
+        <div class="campos">
+          <label>Etiquetas lado a lado
+            <select id="colunas"><option value="1">1 coluna</option><option value="2" selected>2 colunas</option><option value="3">3 colunas</option></select>
+          </label>
+          <label>Espaço entre colunas (mm)
+            <input type="number" id="espaco" min="0" max="20" step="0.5" value="3" inputmode="decimal" />
+          </label>
+        </div>
+        <p class="muted" id="dica-bobina"></p>
+      </fieldset>
+      <div class="acoes">
+        <button type="button" class="primario" id="gerar">Gerar etiquetas</button>
+        <span id="status" class="muted" aria-live="polite"></span>
+      </div>
+      <iframe id="previa" class="previa" title="Prévia do PDF" hidden></iframe>
+    </section>
+  </main>
+
+  <main id="painel-fragil" role="tabpanel" aria-labelledby="aba-fragil" hidden>
+    <section class="passo" aria-labelledby="tf">
+      <div class="passo-cab"><h2 id="tf">Etiqueta de frágil</h2></div>
+      <p class="muted intro">Não precisa de arquivo: escolha o tamanho e quantas etiquetas quer. 10 × 15 cm para a caixa; os tamanhos menores são para colar no produto, na mesma bobina das etiquetas do envio.</p>
+      <fieldset>
+        <legend>Tamanho</legend>
+        <div class="opcoes" id="f-tamanhos"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Formato</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="f-formato" value="pdf" checked /><span><b>PDF</b><small>Qualquer térmica, pelo driver do Windows</small></span></label>
+          <label class="opcao"><input type="radio" name="f-formato" value="zpl" /><span><b>ZPL</b><small>Zebra e compatíveis (203 dpi)</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Quantidade e bobina</legend>
+        <div class="campos">
+          <label>Quantas etiquetas
+            <input type="number" id="f-qtd" min="1" max="9999" step="1" value="10" inputmode="numeric" />
+          </label>
+          <label class="so-bobina">Etiquetas lado a lado
+            <select id="f-colunas"><option value="1">1 coluna</option><option value="2" selected>2 colunas</option><option value="3">3 colunas</option></select>
+          </label>
+          <label class="so-bobina">Espaço entre colunas (mm)
+            <input type="number" id="f-espaco" min="0" max="20" step="0.5" value="3" inputmode="decimal" />
+          </label>
+        </div>
+        <p class="muted" id="f-dica"></p>
+      </fieldset>
+      <div class="acoes">
+        <button type="button" class="primario" id="f-gerar">Gerar etiquetas de frágil</button>
+        <span id="f-status" class="muted" aria-live="polite"></span>
+      </div>
+      <div id="f-avisos" role="alert"></div>
+      <iframe id="f-previa" class="previa" title="Prévia do PDF de frágil" hidden></iframe>
+    </section>
+  </main>
+
+  <main id="painel-validade" role="tabpanel" aria-labelledby="aba-validade" hidden>
+    <section class="passo" aria-labelledby="tv">
+      <div class="passo-cab"><h2 id="tv">Etiqueta de validade</h2></div>
+      <p class="muted intro">Para colar no produto quando a embalagem não traz a data. Para pôr a validade dentro da etiqueta do produto, use “+ validade” na lista do envio Full.</p>
+      <fieldset>
+        <legend>Data</legend>
+        <div class="campos">
+          <label>Validade
+            <input type="date" id="v-data" required />
+          </label>
+          <label>Lote (opcional)
+            <input type="text" id="v-lote" maxlength="20" autocomplete="off" />
+          </label>
+        </div>
+        <div class="opcoes opcoes-mini">
+          <label class="opcao"><input type="radio" name="v-formato-data" value="dia" checked /><span><b>Dia/mês/ano</b><small>Ex.: 31/12/2027</small></span></label>
+          <label class="opcao"><input type="radio" name="v-formato-data" value="mes" /><span><b>Mês/ano</b><small>Ex.: 12/2027</small></span></label>
+        </div>
+        <div id="v-alerta"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Tamanho</legend>
+        <div class="opcoes" id="v-tamanhos"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Formato</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="v-formato" value="pdf" checked /><span><b>PDF</b><small>Qualquer térmica, pelo driver do Windows</small></span></label>
+          <label class="opcao"><input type="radio" name="v-formato" value="zpl" /><span><b>ZPL</b><small>Zebra e compatíveis (203 dpi)</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Quantidade e bobina</legend>
+        <div class="campos">
+          <label>Quantas etiquetas
+            <input type="number" id="v-qtd" min="1" max="9999" step="1" value="10" inputmode="numeric" />
+          </label>
+          <label>Etiquetas lado a lado
+            <select id="v-colunas"><option value="1">1 coluna</option><option value="2" selected>2 colunas</option><option value="3">3 colunas</option></select>
+          </label>
+          <label>Espaço entre colunas (mm)
+            <input type="number" id="v-espaco" min="0" max="20" step="0.5" value="3" inputmode="decimal" />
+          </label>
+        </div>
+        <p class="muted" id="v-dica"></p>
+      </fieldset>
+      <div class="acoes">
+        <button type="button" class="primario" id="v-gerar">Gerar etiquetas de validade</button>
+        <span id="v-status" class="muted" aria-live="polite"></span>
+      </div>
+      <div id="v-avisos" role="alert"></div>
+      <iframe id="v-previa" class="previa" title="Prévia do PDF de validade" hidden></iframe>
+    </section>
+  </main>
+
+  <footer class="rodape muted">
+    EasyTag não tem servidor de dados: a leitura do PDF e a geração das etiquetas acontecem no seu navegador. Teste uma etiqueta na impressora antes do lote.
+  </footer>
+  <script type="module" src="/src/ui/main.ts"></script>
+</body>
+</html>

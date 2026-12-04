@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -30 160 160">
+  <style>.a{fill:#041C42}.b{fill:#057851}@media (prefers-color-scheme:dark){.a{fill:#E6ECF5}.b{fill:#3FBF8A}}</style>
+  <path class="a" fill-rule="evenodd" d="M34,0H82L54,100H34L0,50Z M21,50a9,9 0 1,0 18,0a9,9 0 1,0 -18,0Z"/>
+  <polygon class="b" points="94,0 150,0 150,100 66,100"/>
+</svg>
