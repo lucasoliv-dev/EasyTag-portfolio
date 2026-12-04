@@ -32,7 +32,9 @@ O ML entrega a lista do envio como PDF. Sem uma ferramenta, o vendedor monta as 
    - **ZPL** para Zebra e compatíveis. O desenho é idêntico ao ZPL que o próprio ML gera.
 4. Abas extras geram a **etiqueta de frágil** e a **etiqueta de validade**, com o aviso dos 90 dias exigidos pelo Full.
 
-**Nenhum arquivo sai do computador do usuário.** Não há back-end, banco nem analytics.
+**Nenhum arquivo sai do computador do usuário.** Neste repositório não há back-end, banco nem analytics: o PDF do inbound é lido e as etiquetas são geradas no navegador.
+
+> O site em produção ([easytag.com.br](https://easytag.com.br)) soma a esse motor uma camada de conta e histórico de impressões. Ela fica em um repositório privado e não faz parte deste código. Mesmo lá, o PDF do inbound nunca é enviado: só o registro do que foi impresso.
 
 ## Decisões técnicas que valem olhar
 
