@@ -1,7 +1,10 @@
 import figtreePesada from '@fontsource/figtree/files/figtree-latin-900-normal.woff?url';
 import { TAMANHOS_FRAGIL, tamanhoFragilPorId, type TamanhoFragil } from '../core/fragil-tamanhos';
 import type { Bobina } from '../core/tipos';
-import { baixar, lerPrefs, numeroEntre, salvarPrefs } from './util';
+import { registroAvulso } from '../core/historico';
+import { plural } from '../core/texto';
+import { pedirObservacao, registrar } from './conta';
+import { AVISO_10X15, baixar, lerPrefs, numeroEntre, salvarPrefs } from './util';
 
 const DOTS_POR_MM = 8; // 203 dpi
 const CHAVE = 'easytag:prefs-fragil';
@@ -93,6 +96,9 @@ export function iniciarFragil() {
     const a = atuais();
     const t = a.t;
     const bobina: Bobina = { colunas: a.colunas, espacoColunasMm: a.espaco };
+    const obs = await pedirObservacao({ titulo: 'Etiqueta de frágil', exemplo: 'Ex.: etiqueta grande das caixas do envio' });
+    if (!obs) return;
+    let impressas = a.quantidade;
     el.gerar.disabled = true;
     limpar();
     el.status.textContent = 'Gerando…';
@@ -104,10 +110,12 @@ export function iniciarFragil() {
         const r = await gerarPdfFragil(a.quantidade, t, bobina, await fonte);
         const blob = new Blob([r.bytes as BlobPart], { type: 'application/pdf' });
         baixar(blob, `${nome}.pdf`);
-        previaUrl = URL.createObjectURL(blob);
-        el.previa.src = previaUrl;
-        el.previa.hidden = false;
-        el.status.textContent = `${a.quantidade} etiquetas em ${r.paginas} página${r.paginas > 1 ? 's' : ''}. Imprima em tamanho real (100%).`;
+        if (!t.emPe) {
+          previaUrl = URL.createObjectURL(blob);
+          el.previa.src = previaUrl;
+          el.previa.hidden = false;
+        }
+        el.status.textContent = `${a.quantidade} ${plural(a.quantidade, 'etiqueta')} em ${r.paginas} ${plural(r.paginas, 'página')}. ${t.emPe ? AVISO_10X15 : 'Imprima em tamanho real (100%).'}`;
       } else {
         // Todas as etiquetas são iguais: uma linha vira imagem e repete com ^PQ.
         const colunas = t.emPe ? 1 : bobina.colunas;
@@ -119,11 +127,16 @@ export function iniciarFragil() {
         ]);
         const bmp = await rasterizarPrimeiraPagina(linha.bytes, Math.round(larguraMm * DOTS_POR_MM), Math.round(t.alturaMm * DOTS_POR_MM));
         const copias = Math.ceil(a.quantidade / colunas);
+        impressas = copias * colunas;
         baixar(new Blob([zplDeImagem(bmp, copias)], { type: 'text/plain;charset=utf-8' }), `${nome}.txt`);
         el.status.textContent = t.emPe
-          ? `${copias} etiquetas em ZPL baixadas.`
+          ? `${copias} ${plural(copias, 'etiqueta')} em ZPL ${plural(copias, 'baixada')}.`
           : `${copias * colunas} etiquetas em ZPL baixadas (${copias} linha${copias > 1 ? 's' : ''} de bobina).`;
       }
+      await registrar(
+        registroAvulso({ tipo: 'fragil', ...obs, formato: a.formato, modelo: t.id, etiquetas: impressas }),
+        el.avisos,
+      );
     } catch (e) {
       console.error(e);
       const d = document.createElement('div');

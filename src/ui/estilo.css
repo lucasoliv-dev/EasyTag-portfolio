@@ -105,3 +105,52 @@ legend{font-weight:600;font-size:14px;margin-bottom:8px;padding:0}
 .primario:disabled{background:var(--acao-off);cursor:not-allowed}
 .previa{width:100%;height:420px;margin-top:16px;border:1px solid var(--linha);border-radius:var(--r-ctrl);background:var(--fundo)}
 @media (max-width:640px){.abas{padding:12px 12px 0}.abas button{padding:9px 10px;font-size:14px}.topo{padding:12px 16px}main{padding:16px 12px 32px}.passo{padding:16px}}
+
+/* ---------------------------------------------------------------- conta */
+/* Só uma "tela" por vez; o app (abas e painéis) só com acesso liberado. */
+.tela{display:none}
+body[data-estado=carregando] #tela-carregando,body[data-estado=entrar] #tela-entrar,body[data-estado=bloqueada] #tela-bloqueada{display:block}
+body:not([data-estado=liberada]) .abas,body:not([data-estado=liberada]) main[role=tabpanel]{display:none!important}
+#tela-carregando{text-align:center;padding:64px 24px}
+.cartao-entrar{max-width:440px;margin:48px auto;background:var(--papel);border:1px solid var(--linha);border-radius:var(--r-bloco);padding:28px}
+.cartao-entrar h1{margin:0 0 6px;font-size:22px}
+.cartao-entrar form{display:grid;gap:12px;margin-top:16px}
+.cartao-entrar label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tinta-2)}
+.cartao-entrar input{font-size:16px;padding:10px 12px}
+input[type=email]{border:1px solid var(--borda-ctrl);border-radius:var(--r-ctrl);background:var(--papel)}
+.mini{font-size:12px}
+.conta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.conta-email{color:var(--tinta-2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conta-situacao{padding:3px 10px;border-radius:999px;background:var(--realce);font-weight:500}
+.conta-situacao[data-tipo=teste]{background:var(--atencao-claro);color:var(--atencao-texto)}
+.conta-situacao[data-tipo=gratis],.conta-situacao[data-tipo=assinante]{background:var(--verde-claro);color:var(--verde)}
+dialog{border:1px solid var(--linha);border-radius:var(--r-bloco);padding:24px;max-width:min(640px,calc(100vw - 32px));color:var(--tinta)}
+dialog::backdrop{background:rgb(4 28 66 / .45)}
+dialog h2{margin:0 0 6px;font-size:18px}
+dialog form{display:grid;gap:12px}
+dialog label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tinta-2)}
+textarea{border:1px solid var(--borda-ctrl);border-radius:var(--r-ctrl);padding:8px 10px;font:inherit;font-size:14px;resize:vertical}
+.planos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.plano{display:flex;flex-direction:column;gap:2px;border:1px solid var(--linha-forte);border-radius:var(--r-ctrl);padding:12px}
+.plano strong{font-size:16px;white-space:nowrap}
+.plano small{font-size:12px;color:var(--apagado)}
+.perigo{color:var(--erro);border-color:var(--erro)}
+/* ---------------------------------------------------------------- histórico */
+.h-grupo{margin-top:18px}
+.h-grupo h3{margin:0 0 8px;font-size:15px;font-weight:500}
+.h-item{border:1px solid var(--linha);border-radius:var(--r-ctrl);padding:10px 14px;margin-bottom:8px;background:var(--papel-2)}
+.h-linha{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline}
+.h-linha time{margin-left:auto}
+.h-tipo{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--realce)}
+.h-tipo[data-tipo=validade]{background:var(--atencao-claro);color:var(--atencao-texto)}
+.h-tipo[data-tipo=fragil]{background:var(--erro-claro);color:var(--erro)}
+.h-tipo[data-tipo=volume]{background:var(--verde-claro);color:var(--verde)}
+.h-obs{margin:6px 0 0;font-size:13px;color:var(--tinta-2);white-space:pre-wrap}
+.h-item details{margin-top:6px;font-size:13px}
+.h-item summary{cursor:pointer;color:var(--tinta-2)}
+.h-itens{margin-top:6px;font-size:12px}
+.h-itens th{position:static}
+body[data-estado=senha] #tela-senha{display:block}
+.link{all:unset;cursor:pointer;font-size:13px;color:var(--tinta);text-decoration:underline;text-underline-offset:2px;text-align:center}
+.link:focus-visible{outline:2px solid var(--foco);outline-offset:2px;border-radius:4px}
+.cartao-entrar input[type=password]{border:1px solid var(--borda-ctrl);border-radius:var(--r-ctrl);background:var(--papel)}

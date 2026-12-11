@@ -10,7 +10,7 @@ export interface ItemTexto {
 }
 
 export interface Inbound {
-  /** Número do frete/envio, ex. "11112222". */
+  /** Número do frete/envio, ex. "83893456". */
   envio: string;
   produtos: Produto[];
   /** Totais impressos no cabeçalho, para conferir a leitura. */

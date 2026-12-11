@@ -1,6 +1,9 @@
 /** Mede a largura (pt) de um texto num tamanho de fonte. */
 export type Medir = (texto: string, tamanhoPt: number) => number;
 
+/** Singular quando n é 1: plural(1, 'etiqueta') → 'etiqueta'; plural(2, 'etiqueta') → 'etiquetas'. */
+export const plural = (n: number, singular: string, plurais = `${singular}s`) => (n === 1 ? singular : plurais);
+
 /** Junta espaços e tira as pontas. */
 export const normalizarEspacos = (t: string) => t.replace(/\s+/g, ' ').trim();
 
