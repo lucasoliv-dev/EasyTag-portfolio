@@ -51,7 +51,7 @@ describe('leitura do inbound', () => {
   });
 
   // Arquivo real (fora do git): só roda na máquina que tem a pasta exemplos/.
-  const real = 'exemplos/inbound.pdf';
+  const real = 'exemplos/Inbound-83893456-preparation-instructions.pdf';
   it.runIf(existsSync(real))('lê o inbound real de exemplo inteiro', async () => {
     const doc = await getDocument({ data: new Uint8Array(readFileSync(real)), verbosity: 0 }).promise;
     const itens: ItemTexto[] = [];

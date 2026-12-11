@@ -21,7 +21,7 @@ export interface ResultadoPdf {
 const PRETO = rgb(0, 0, 0);
 
 /** Tira o que a fonte não tem (troca por letra sem acento quando der). */
-function textoSeguro(fonte: PDFFont, texto: string): string {
+export function textoSeguro(fonte: PDFFont, texto: string): string {
   const tem = new Set(fonte.getCharacterSet());
   let s = '';
   for (const ch of normalizarEspacos(texto)) {

@@ -2,7 +2,10 @@ import figtreeNegrito from '@fontsource/figtree/files/figtree-latin-700-normal.w
 import figtreePesada from '@fontsource/figtree/files/figtree-latin-900-normal.woff?url';
 import { MODELOS, modeloPorId } from '../core/modelos';
 import type { Bobina } from '../core/tipos';
+import { plural } from '../core/texto';
 import { avisoValidade, formatarValidade, type FormatoData } from '../core/validade-datas';
+import { registroAvulso } from '../core/historico';
+import { pedirObservacao, registrar } from './conta';
 import { baixar, lerPrefs, numeroEntre, salvarPrefs } from './util';
 
 const DOTS_POR_MM = 8; // 203 dpi
@@ -115,6 +118,9 @@ export function iniciarValidade() {
     const t = modeloPorId(a.tamanho);
     const bobina: Bobina = { colunas: a.colunas, espacoColunasMm: a.espaco };
     const dados = { validade, lote: el.lote.value.trim() };
+    const obs = await pedirObservacao({ titulo: `Validade ${validade}`, exemplo: 'Ex.: validade do produto X no envio Y' });
+    if (!obs) return;
+    let impressas = a.quantidade;
     el.gerar.disabled = true;
     el.status.textContent = 'Gerando…';
     try {
@@ -130,7 +136,7 @@ export function iniciarValidade() {
         previaUrl = URL.createObjectURL(blob);
         el.previa.src = previaUrl;
         el.previa.hidden = false;
-        el.status.textContent = `${a.quantidade} etiquetas em ${r.paginas} página${r.paginas > 1 ? 's' : ''}. Imprima em tamanho real (100%).`;
+        el.status.textContent = `${a.quantidade} ${plural(a.quantidade, 'etiqueta')} em ${r.paginas} ${plural(r.paginas, 'página')}. Imprima em tamanho real (100%).`;
       } else {
         // Todas iguais: uma linha da bobina vira imagem e repete com ^PQ.
         const linha = await gerarPdfValidade(bobina.colunas, t, bobina, dados, await fontes, 1);
@@ -141,9 +147,22 @@ export function iniciarValidade() {
         ]);
         const bmp = await rasterizarPrimeiraPagina(linha.bytes, Math.round(larguraMm * DOTS_POR_MM), Math.round(t.alturaMm * DOTS_POR_MM));
         const copias = Math.ceil(a.quantidade / bobina.colunas);
+        impressas = copias * bobina.colunas;
         baixar(new Blob([zplDeImagem(bmp, copias)], { type: 'text/plain;charset=utf-8' }), `${nome}.txt`);
-        el.status.textContent = `${copias * bobina.colunas} etiquetas em ZPL baixadas (${copias} linha${copias > 1 ? 's' : ''} de bobina).`;
+        el.status.textContent = `${copias * bobina.colunas} ${plural(copias * bobina.colunas, 'etiqueta')} em ZPL ${plural(copias * bobina.colunas, 'baixada')} (${copias} linha${copias > 1 ? 's' : ''} de bobina).`;
       }
+      await registrar(
+        registroAvulso({
+          tipo: 'validade',
+          ...obs,
+          formato: a.formato,
+          modelo: t.id,
+          etiquetas: impressas,
+          validade: el.data.value,
+          lote: dados.lote,
+        }),
+        el.avisos,
+      );
     } catch (e) {
       console.error(e);
       const d = document.createElement('div');

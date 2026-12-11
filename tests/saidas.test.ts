@@ -99,7 +99,7 @@ describe('ZPL', () => {
 
   // Confere com o ZPL que o próprio ML gerou (arquivo fora do git): os dados
   // vêm do próprio arquivo, então nenhum produto real fica versionado.
-  const real = 'exemplos/etiquetas-ml.txt';
+  const real = 'exemplos/Etiquetas-de-produto-ZTXX75086.txt';
   it.runIf(existsSync(real))('40x25 igual ao ZPL do ML (sem os campos vazios)', () => {
     const ml = readFileSync(real, 'utf8')
       .split(/\r?\n/)

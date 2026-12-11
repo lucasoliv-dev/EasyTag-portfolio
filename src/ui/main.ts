@@ -7,8 +7,13 @@ import type { Fontes } from '../core/pdf';
 import type { Bobina, Produto } from '../core/tipos';
 import { avisoValidade, formatarValidade, type FormatoData } from '../core/validade-datas';
 import { gerarZpl } from '../core/zpl';
+import { registroEnvio } from '../core/historico';
+import { plural } from '../core/texto';
+import { iniciarConta, registrar } from './conta';
 import { iniciarFragil } from './fragil';
+import { iniciarHistorico } from './historico';
 import { iniciarValidade } from './validade';
+import { iniciarVolumes } from './volumes';
 import { baixar } from './util';
 
 // ---------------------------------------------------------------- estado
@@ -154,11 +159,12 @@ async function carregar(arquivo: File) {
   el.alternarValidade.setAttribute('aria-pressed', 'false');
   el.alternarValidade.textContent = 'Validade: não';
   const obrig = linhas.filter((l) => l.produto.identificacao === 'etiquetagem').length;
+  const unidades = linhas.reduce((a, l) => a + l.produto.quantidade, 0);
   el.resumo.hidden = false;
   el.resumo.innerHTML = [
     inbound.envio ? `<span>Envio <b>#${esc(inbound.envio)}</b></span>` : '',
-    `<span><b>${linhas.length}</b> produtos</span>`,
-    `<span><b>${linhas.reduce((a, l) => a + l.produto.quantidade, 0)}</b> unidades</span>`,
+    `<span><b>${linhas.length}</b> ${plural(linhas.length, 'produto')}</span>`,
+    `<span><b>${unidades}</b> ${plural(unidades, 'unidade')}</span>`,
     `<span><b>${obrig}</b> com etiquetagem obrigatória</span>`,
   ]
     .filter(Boolean)
@@ -267,7 +273,7 @@ function atualizarContagem() {
   const etq = sel.reduce((a, l) => a + l.quantidade, 0);
   const alterados = linhas.filter((l) => l.quantidade !== l.produto.quantidade).length;
   el.contagem.innerHTML =
-    `<b>${sel.length}</b> de ${linhas.length} produtos selecionados · <b>${etq}</b> etiquetas` +
+    `<b>${sel.length}</b> de ${linhas.length} ${plural(linhas.length, 'produto')} ${plural(linhas.length, 'selecionado')} · <b>${etq}</b> ${plural(etq, 'etiqueta')}` +
     (alterados ? ` · quantidade alterada em ${alterados} produto${alterados > 1 ? 's' : ''}` : '');
   el.restaurar.hidden = alterados === 0;
   const vis = visiveis();
@@ -423,7 +429,7 @@ el.gerar.addEventListener('click', async () => {
     if (p.formato === 'zpl') {
       const zpl = gerarZpl(etiquetas, modelo, bobina);
       baixar(new Blob([zpl], { type: 'text/plain;charset=utf-8' }), `${base}.txt`);
-      el.status.textContent = `${etiquetas.length} etiquetas em ZPL baixadas. Envie o arquivo para a Zebra (ex.: Zebra Setup Utilities ou cópia direta para a impressora).`;
+      el.status.textContent = `${etiquetas.length} ${plural(etiquetas.length, 'etiqueta')} em ZPL ${plural(etiquetas.length, 'baixada')}. Envie o arquivo para a Zebra (ex.: Zebra Setup Utilities ou cópia direta para a impressora).`;
     } else {
       const { gerarPdf } = await import('../core/pdf');
       const r = await gerarPdf(etiquetas, modelo, bobina, await fontes());
@@ -432,8 +438,17 @@ el.gerar.addEventListener('click', async () => {
       previaUrl = URL.createObjectURL(blob);
       el.previa.src = previaUrl;
       el.previa.hidden = false;
-      el.status.textContent = `${etiquetas.length} etiquetas em ${r.paginas} páginas. Imprima em tamanho real (100%, sem “ajustar à página”).`;
+      el.status.textContent = `${etiquetas.length} ${plural(etiquetas.length, 'etiqueta')} em ${r.paginas} ${plural(r.paginas, 'página')}. Imprima em tamanho real (100%, sem “ajustar à página”).`;
     }
+    await registrar(
+      registroEnvio({
+        envio: inbound?.envio ?? '',
+        formato: p.formato,
+        modelo: modelo.id,
+        itens: linhas.filter((l) => l.selecionado).map((l) => ({ produto: l.produto, quantidade: l.quantidade, validade: validadeDe(l) })),
+      }),
+      el.avisos,
+    );
   } catch (e) {
     console.error(e);
     mostrarAviso(`Não consegui gerar: ${(e as Error).message}`, true);
@@ -454,7 +469,7 @@ el.passo3.addEventListener('change', (e) => {
 });
 
 // ---------------------------------------------------------------- abas
-const ABAS = ['envio', 'fragil', 'validade'] as const;
+const ABAS = ['envio', 'volumes', 'fragil', 'validade', 'historico'] as const;
 type Aba = (typeof ABAS)[number];
 function abrirAba(id: Aba, foco = false) {
   for (const nome of ABAS) {
@@ -465,6 +480,7 @@ function abrirAba(id: Aba, foco = false) {
     document.getElementById(b.getAttribute('aria-controls')!)!.hidden = !ativa;
     if (ativa && foco) b.focus();
   }
+  if (id === 'historico') void historico.carregar();
   history.replaceState(null, '', id === 'envio' ? location.pathname : `#${id}`);
 }
 ABAS.forEach((nome, i) => {
@@ -476,9 +492,12 @@ ABAS.forEach((nome, i) => {
   });
 });
 
+const historico = iniciarHistorico();
 montarOpcoes();
+iniciarVolumes();
 iniciarFragil();
 iniciarValidade();
+void iniciarConta();
 const abaDoEndereco = () => {
   const h = location.hash.slice(1);
   abrirAba((ABAS as readonly string[]).includes(h) ? (h as Aba) : 'envio');

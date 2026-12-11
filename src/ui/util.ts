@@ -1,3 +1,6 @@
+/** No 10×15 a impressão pelo Chrome sai pequena em algumas térmicas: só o arquivo baixado, sem prévia. */
+export const AVISO_10X15 = 'Abra o PDF baixado num leitor de PDF (ex.: Adobe Reader) e imprima em tamanho real (100%). Não imprima pelo navegador.';
+
 /** Baixa um arquivo gerado no navegador. */
 export function baixar(blob: Blob, nome: string) {
   const url = URL.createObjectURL(blob);
